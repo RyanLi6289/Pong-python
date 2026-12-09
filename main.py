@@ -1,5 +1,4 @@
 import pygame
-import dungeon
 
 pygame.init()
 screen = pygame.display.set_mode((640, 480))
@@ -32,33 +31,41 @@ def main_menu():
             print("Invalid choice, try again!")
     return result
 
-def draw(player_x, player_y):
+def draw(player1_x, player1_y, player2_x, player2_y):
     screen.fill((30, 30, 30))
-    pygame.draw.rect(screen, (50, 150, 255), (player_x, player_y, 32, 32))
+    pygame.draw.rect(screen, (50, 150, 255), (player1_x, player1_y, 8, 100))
+    pygame.draw.rect(screen, (50, 150, 255), (player2_x, player2_y - 50, 8, 100))
     pygame.display.flip()
     clock.tick(60)
     
 def main():
     running = True
-    player_x, player_y = 300, 200
-    player_speed = 2
+    player1_x, player1_y = 50, 200
+    player2_x, player2_y = 590, 200
+    player1_speed = 2
+    player2_speed = 2
     
     while running: # while the program is running
         for event in pygame.event.get():
-            print(event)
             if event.type == pygame.QUIT:
                 running = False
-        
+                
         keys = pygame.key.get_pressed()
         if keys[pygame.K_w]:
-            player_y -= player_speed
-        if keys[pygame.K_a]:
-            player_x -= player_speed
+            player1_y -= player1_speed
         if keys[pygame.K_s]:
-            player_y += player_speed
-        if keys[pygame.K_d]:
-            player_x += player_speed
-        draw(player_x, player_y)
+            player1_y += player1_speed
+            
+        mouse = pygame.mouse
+        mouse_pos = mouse.get_pos()
+        if mouse_pos[1] < player2_y:
+            player2_y -= player2_speed
+        elif mouse_pos[1] > player2_y:
+            player2_y += player2_speed
+        
+        print(mouse_pos)
+        
+        draw(player1_x, player1_y, player2_x, player2_y)
 
     pygame.quit()
 
