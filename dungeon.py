@@ -10,10 +10,5 @@ class Room():
 
 
 class Dungeon():
-<<<<<<< HEAD
     
     print("")
-=======
-
-    print("Dungeon created")
->>>>>>> a6aeb6b6f64d242eb2715af13f59b0cf16eea416
