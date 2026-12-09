@@ -6,4 +6,4 @@ class Room():
         
 class Dungeon():
     
-    print("Dungeon created")
+    print("")

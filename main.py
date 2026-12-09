@@ -1,6 +1,9 @@
+import pygame
 import dungeon
 
-room_images = "⬛️⬜️🟩🟥"
+pygame.init()
+screen = pygame.display.set_mode((640, 480))
+clock = pygame.time.Clock()
 
 def check_decision(options: dict, decision: str):
     decision = decision.strip().lower()
@@ -29,33 +32,35 @@ def main_menu():
             print("Invalid choice, try again!")
     return result
 
-def move():
-    print("move")
-
-def open_inventory():
-    print("open")
-    
-def rest():
-    print("rest")
-    
-def check_map():
-    print("chekc map")
+def draw(player_x, player_y):
+    screen.fill((30, 30, 30))
+    pygame.draw.rect(screen, (50, 150, 255), (player_x, player_y, 32, 32))
+    pygame.display.flip()
+    clock.tick(60)
     
 def main():
+    running = True
+    player_x, player_y = 300, 200
+    player_speed = 2
     
-    while True:
-        choice = main_menu()
-        match choice:
-            case "Move":
-                move()
-            case "Open Inventory":
-                open_inventory()
-            case "Rest":
-                 rest()
-            case "Check Map":
-                check_map()
-            case "Exit":
-                break
+    while running: # while the program is running
+        for event in pygame.event.get():
+            print(event)
+            if event.type == pygame.QUIT:
+                running = False
+        
+        keys = pygame.key.get_pressed()
+        if keys[pygame.K_w]:
+            player_y -= player_speed
+        if keys[pygame.K_a]:
+            player_x -= player_speed
+        if keys[pygame.K_s]:
+            player_y += player_speed
+        if keys[pygame.K_d]:
+            player_x += player_speed
+        draw(player_x, player_y)
+
+    pygame.quit()
 
 if __name__ == "__main__":
     main()
