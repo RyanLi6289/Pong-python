@@ -1,54 +1,50 @@
 import pygame
+from circle import Circle
+import math
+import random
+
 
 pygame.init()
 screen = pygame.display.set_mode((640, 480))
 clock = pygame.time.Clock()
 
 
-def check_decision(options: dict, decision: str):
-    decision = decision.strip().lower()
-    for number, option in options.items():
-        if decision == number or decision == option.lower():
-            return option
-    return None
+# Turning our polar coordinates into x and y coordinates
+def polar_to_cartesian(rad, degree):
+    theta = math.radians(degree)
+    x = rad * math.cos(theta)
+    y = rad * math.sin(theta)
+    return ([x, y])
 
 
-def main_menu():
-    result = ""
-    while True:
-        menu_options = {
-            "1": "Move",
-            "2": "Open Inventory",
-            "3": "Rest",
-            "4": "Check Map",
-            "5": "Exit"
-        }
-        for number, name in menu_options.items():
-            print(f"{number}. {name}")
-        decision = input("Choice: ")
-        result = check_decision(menu_options, decision)
-        if result != None:
-            break
-        else:
-            print("Invalid choice, try again!")
-    return result
+def move_ball(ball_x, ball_y, ball_speed, ball_angle):
+    ball_coords = polar_to_cartesian(ball_speed, ball_angle)
+    ball_x += ball_coords[0]
+    ball_y += ball_coords[1]
+    return ball_x, ball_y
 
 
-def draw(player1_x, player1_y, player2_x, player2_y):
+def draw(player1, player2, ball):
     screen.fill((30, 30, 30))
-    pygame.draw.rect(screen, (50, 150, 255), (player1_x, player1_y, 8, 100))
+    pygame.draw.rect(screen, (50, 150, 255), player1)
     pygame.draw.rect(screen, (50, 150, 255),
-                     (player2_x, player2_y - 50, 8, 100))
+                     player2)
+    ball.draw(screen, (255, 255, 255))
     pygame.display.flip()
     clock.tick(60)
 
 
 def main():
     running = True
-    player1_x, player1_y = 50, 200
-    player2_x, player2_y = 590, 200
     player1_speed = 2
     player2_speed = 2
+
+    player1 = pygame.Rect(50, 200, 8, 100)
+    player2 = pygame.Rect(590, 200 - 50, 8, 100)
+
+    ball_speed, ball_angle = 1.5, random.randint(
+        0, 360)
+    ball = Circle(320, 240, 4)  # Length|Width|Radius
 
     while running:  # while the program is running
         for event in pygame.event.get():
@@ -57,18 +53,20 @@ def main():
 
         keys = pygame.key.get_pressed()
         if keys[pygame.K_w]:
-            player1_y -= player1_speed
+            player1.y -= player1_speed
         if keys[pygame.K_s]:
-            player1_y += player1_speed
+            player1.y += player1_speed
 
         mouse = pygame.mouse
         mouse_pos = mouse.get_pos()
-        if mouse_pos[1] < player2_y:
-            player2_y -= player2_speed
-        elif mouse_pos[1] > player2_y:
-            player2_y += player2_speed
+        if mouse_pos[1] < player2.y + 50:
+            player2.y -= player2_speed
+        elif mouse_pos[1] > player2.y + 50:
+            player2.y += player2_speed
 
-        draw(player1_x, player1_y, player2_x, player2_y)
+        ball.x, ball.y = move_ball(ball.x, ball.y, ball_speed, ball_angle)
+
+        draw(player1, player2, ball)
 
     pygame.quit()
 
